@@ -1,0 +1,26 @@
+{
+  "productName": "MD Editor",
+  "version": "1.0.0",
+  "identifier": "com.mdeditor.app",
+  "build": {
+    "frontendDist": "../dist",
+    "devUrl": "http://localhost:5173",
+    "beforeBuildCommand": "npm run build"
+  },
+  "app": {
+    "windows": [{"title": "MD Editor", "width": 1200, "height": 800, "resizable": true, "minWidth": 900, "minHeight": 600, "maximizable": true, "minimizable": true, "closable": true, "transparent": false, "alwaysOnTop": false, "focus": true}],
+    "security": {"csp": "default-src 'self'; img-src 'self' data: https:; font-src 'self'; connect-src 'self' ipc: http://ipc.localhost; script-src 'self'; style-src 'self' 'unsafe-inline';"}
+  },
+  "bundle": {
+    "active": true,
+    "targets": ["app", "dmg"],
+    "icon": ["icons/icon.icns", "icons/icon.ico", "icons/icon.png"],
+    "macOS": {
+      "minimumSystemVersion": "13.0",
+      "hardenedRuntime": false
+    },
+    "windows": {
+      "digestAlgorithm": "sha256"
+    }
+  }
+}

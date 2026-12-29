@@ -1,0 +1,24 @@
+# Dependencies
+node_modules/
+
+# Build outputs
+dist/
+src-tauri/target/
+src-tauri/gen/schemas/
+
+# OS & editor files
+.DS_Store
+Thumbs.db
+*.swp
+*.swo
+*~
+
+# Logs & temp files
+*.log
+*.md-editor-tmp
+.env
+.env.*
+
+# Bundle leftovers
+*.dmg
+*.app/

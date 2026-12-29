@@ -1,0 +1,67 @@
+name: Build MD Editor
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+jobs:
+  test-and-build:
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [macos-latest, windows-latest]
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Install Rust toolchain
+        uses: dtolnay/rust-toolchain@stable
+
+      - name: Install Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+          cache: 'npm'
+
+      - name: Install frontend dependencies
+        run: npm ci
+
+      - name: Run frontend typecheck
+        run: npm run typecheck
+
+      - name: Run frontend unit tests
+        run: npm run test
+
+      - name: Build frontend for production
+        run: npm run build
+
+      - name: Install Tauri CLI v2
+        run: cargo install tauri-cli --version '^2' --force
+
+      - name: Run Rust checks and unit tests
+        working-directory: src-tauri
+        shell: bash
+        run: |
+          cargo check
+          cargo test
+
+      - name: Build macOS app bundle
+        if: runner.os == 'macOS'
+        shell: bash
+        run: cargo tauri build
+
+      - name: Build Windows app bundle (MSI/NSIS)
+        if: runner.os == 'Windows'
+        shell: pwsh
+        run: cargo tauri build
+
+      - name: Upload build artifacts
+        uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: md-editor-${{ matrix.os }}
+          path: src-tauri/target/release/bundle/
+          retention-days: 7

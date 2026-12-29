@@ -1,0 +1,11 @@
+services:
+  mdeditor:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: mdeditor-builder
+    # Retrieve emitted bundles: docker compose run --rm mdeditor
+    # (on a Linux container /out is empty; native macOS .dmg / Windows .msi
+    #  bundles are built on native macOS/Windows runners)
+    volumes:
+      - ./out:/out:rw

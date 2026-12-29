@@ -1,0 +1,786 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="oceanic-depth">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>MD Editor — Lossless Glassware Markdown Editor</title>
+  <meta name="description" content="A fast, 100% lossless cross-platform Markdown desktop editor built with Tauri v2, Rust, TypeScript, and CodeMirror 6." />
+  <link rel="icon" type="image/png" href="./icon.png" />
+  <style>
+    :root,
+    :root[data-theme="oceanic-depth"] {
+      --bg: #0B284B;
+      --backdrop:
+        radial-gradient(circle at 12% 16%, rgba(56, 152, 236, 0.38), transparent 45%),
+        radial-gradient(circle at 88% 78%, rgba(43, 122, 201, 0.3), transparent 48%),
+        linear-gradient(135deg, #081e39 0%, #0B284B 55%, #123a6c 100%);
+      --surface: rgba(19, 64, 120, 0.54);
+      --surface-strong: rgba(19, 64, 120, 0.72);
+      --editor-bg: rgba(11, 40, 75, 0.64);
+      --border: rgba(56, 152, 236, 0.32);
+      --highlight: inset 0 1px 0 rgba(190, 226, 255, 0.24);
+      --text: #eaf4ff;
+      --muted: rgba(206, 230, 255, 0.78);
+      --accent: #3898EC;
+      --accent-2: #2B7AC9;
+      --shadow: 0 20px 55px rgba(3, 16, 34, 0.48);
+    }
+
+    :root[data-theme="neon-glitch"] {
+      --bg: #1C2128;
+      --backdrop:
+        radial-gradient(circle at 14% 14%, rgba(157, 0, 255, 0.34), transparent 44%),
+        radial-gradient(circle at 86% 80%, rgba(91, 255, 43, 0.2), transparent 46%),
+        radial-gradient(circle at 50% 45%, rgba(37, 92, 235, 0.16), transparent 55%),
+        linear-gradient(135deg, #14181e 0%, #1C2128 100%);
+      --surface: rgba(28, 33, 40, 0.62);
+      --surface-strong: rgba(34, 38, 52, 0.78);
+      --editor-bg: rgba(20, 24, 30, 0.72);
+      --border: rgba(157, 0, 255, 0.42);
+      --highlight: inset 0 1px 0 rgba(91, 255, 43, 0.22);
+      --text: #e2ffda;
+      --muted: rgba(176, 248, 190, 0.8);
+      --accent: #00E575;
+      --accent-2: #5BFF2B;
+      --shadow: 0 22px 58px rgba(0, 0, 0, 0.58);
+    }
+
+    :root[data-theme="tech-noir"] {
+      --bg: #E5D400;
+      --backdrop:
+        radial-gradient(circle at 15% 15%, rgba(158, 20, 34, 0.22), transparent 44%),
+        radial-gradient(circle at 85% 82%, rgba(78, 84, 92, 0.24), transparent 48%),
+        linear-gradient(135deg, #f3e220 0%, #d4c300 100%);
+      --surface: rgba(242, 228, 52, 0.58);
+      --surface-strong: rgba(248, 236, 78, 0.76);
+      --editor-bg: rgba(252, 240, 86, 0.62);
+      --border: rgba(31, 34, 41, 0.28);
+      --highlight: inset 0 1px 0 rgba(255, 255, 218, 0.7);
+      --text: #590D18;
+      --muted: #311216;
+      --accent: #9E1422;
+      --accent-2: #1F2229;
+      --shadow: 0 18px 46px rgba(31, 34, 41, 0.22);
+    }
+
+    :root[data-theme="light"] {
+      --bg: #eef2f7;
+      --backdrop:
+        radial-gradient(circle at 14% 16%, rgba(120, 175, 255, 0.36), transparent 45%),
+        radial-gradient(circle at 86% 80%, rgba(168, 210, 255, 0.3), transparent 48%),
+        linear-gradient(135deg, #f5f8fc 0%, #e4ecf5 100%);
+      --surface: rgba(255, 255, 255, 0.58);
+      --surface-strong: rgba(255, 255, 255, 0.78);
+      --editor-bg: rgba(255, 255, 255, 0.7);
+      --border: rgba(0, 0, 0, 0.12);
+      --highlight: inset 0 1px 0 rgba(255, 255, 255, 0.9);
+      --text: #1d1d1f;
+      --muted: #52525b;
+      --accent: #0a84ff;
+      --accent-2: #0066cc;
+      --shadow: 0 18px 44px rgba(0, 0, 0, 0.09);
+    }
+
+    :root[data-theme="dark"] {
+      --bg: #0c0e14;
+      --backdrop:
+        radial-gradient(circle at 18% 12%, rgba(72, 118, 255, 0.24), transparent 44%),
+        radial-gradient(circle at 82% 85%, rgba(120, 72, 220, 0.2), transparent 46%),
+        linear-gradient(135deg, #0d1017 0%, #151923 100%);
+      --surface: rgba(24, 27, 36, 0.62);
+      --surface-strong: rgba(30, 34, 46, 0.8);
+      --editor-bg: rgba(16, 19, 27, 0.7);
+      --border: rgba(255, 255, 255, 0.14);
+      --highlight: inset 0 1px 0 rgba(255, 255, 255, 0.12);
+      --text: #f5f5f7;
+      --muted: #a1a1aa;
+      --accent: #4c9aff;
+      --accent-2: #76b3ff;
+      --shadow: 0 22px 52px rgba(0, 0, 0, 0.5);
+    }
+
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      color: var(--text);
+      background: var(--backdrop);
+      background-attachment: fixed;
+      line-height: 1.6;
+      -webkit-font-smoothing: antialiased;
+      transition: color 0.25s ease;
+    }
+
+    .glass {
+      background: var(--surface);
+      backdrop-filter: blur(28px) saturate(190%);
+      -webkit-backdrop-filter: blur(28px) saturate(190%);
+      border: 1px solid var(--border);
+      box-shadow: var(--shadow), var(--highlight);
+    }
+
+    .container {
+      max-width: 1080px;
+      margin: 0 auto;
+      padding: 0 24px;
+    }
+
+    /* Nav */
+    header {
+      position: sticky;
+      top: 14px;
+      z-index: 50;
+      margin: 14px auto 0;
+      max-width: 1080px;
+      padding: 0 24px;
+    }
+
+    .nav {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      padding: 10px 18px;
+      border-radius: 16px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-weight: 700;
+      font-size: 15px;
+      letter-spacing: -0.02em;
+      text-decoration: none;
+      color: var(--text);
+    }
+
+    .brand img {
+      width: 28px;
+      height: 28px;
+      border-radius: 7px;
+    }
+
+    .nav-links {
+      display: flex;
+      align-items: center;
+      gap: 18px;
+      font-size: 13px;
+      font-weight: 500;
+    }
+
+    .nav-links a {
+      color: var(--muted);
+      text-decoration: none;
+      transition: color 0.15s;
+    }
+
+    .nav-links a:hover { color: var(--text); }
+
+    .theme-select {
+      background: var(--surface-strong);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 5px 10px;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+      outline: none;
+    }
+
+    /* Hero */
+    .hero {
+      padding: 64px 0 36px;
+      text-align: center;
+    }
+
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 6px 14px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--text);
+      margin-bottom: 22px;
+    }
+
+    .badge-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: var(--accent);
+      box-shadow: 0 0 10px var(--accent);
+    }
+
+    h1 {
+      margin: 0 auto 16px;
+      max-width: 780px;
+      font-size: clamp(2.4rem, 5.2vw, 4rem);
+      line-height: 1.08;
+      letter-spacing: -0.035em;
+      font-weight: 800;
+    }
+
+    .hero p {
+      margin: 0 auto 28px;
+      max-width: 620px;
+      font-size: 1.08rem;
+      color: var(--muted);
+    }
+
+    .cta-row {
+      display: flex;
+      justify-content: center;
+      flex-wrap: wrap;
+      gap: 12px;
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 12px 22px;
+      border-radius: 12px;
+      font-size: 14px;
+      font-weight: 600;
+      text-decoration: none;
+      transition: transform 0.14s ease, filter 0.14s ease;
+    }
+
+    .btn:hover { transform: translateY(-1px); }
+
+    .btn-primary {
+      background: var(--accent);
+      color: #ffffff;
+      border: 1px solid transparent;
+      box-shadow: 0 10px 26px rgba(0, 0, 0, 0.25);
+    }
+
+    .btn-secondary {
+      color: var(--text);
+    }
+
+    /* Interactive App Mockup */
+    .mockup-wrap {
+      margin: 34px auto 64px;
+      border-radius: 18px;
+      overflow: hidden;
+    }
+
+    .mockup-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 10px 16px;
+      border-bottom: 1px solid var(--border);
+      font-size: 12px;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .dots {
+      display: flex;
+      gap: 7px;
+      align-items: center;
+    }
+
+    .dot {
+      width: 11px;
+      height: 11px;
+      border-radius: 50%;
+    }
+
+    .dot.r { background: #ff5f57; }
+    .dot.y { background: #febc2e; }
+    .dot.g { background: #28c840; }
+
+    .mockup-menus {
+      display: flex;
+      gap: 14px;
+      font-weight: 500;
+      opacity: 0.9;
+    }
+
+    .mode-pills {
+      display: flex;
+      gap: 4px;
+    }
+
+    .mode-pill {
+      border: 1px solid var(--border);
+      background: transparent;
+      color: var(--text);
+      padding: 3px 10px;
+      border-radius: 6px;
+      font-size: 11.5px;
+      cursor: pointer;
+      font-weight: 600;
+    }
+
+    .mode-pill.active {
+      background: var(--accent);
+      color: #fff;
+      border-color: var(--accent);
+    }
+
+    .mockup-title {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 10px 18px;
+      border-bottom: 1px solid var(--border);
+      background: var(--surface-strong);
+      font-size: 14px;
+      font-weight: 700;
+    }
+
+    .mock-save {
+      background: var(--accent);
+      color: #fff;
+      border: none;
+      border-radius: 7px;
+      padding: 4px 12px;
+      font-size: 11.5px;
+      font-weight: 600;
+    }
+
+    .mockup-body {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      min-height: 250px;
+      background: var(--editor-bg);
+    }
+
+    .mockup-body.mode-source { grid-template-columns: 1fr; }
+    .mockup-body.mode-source .mock-preview { display: none; }
+    .mockup-body.mode-preview { grid-template-columns: 1fr; }
+    .mockup-body.mode-preview .mock-editor { display: none; }
+
+    .mock-editor {
+      margin: 0;
+      padding: 18px 20px;
+      font-family: "SF Mono", "JetBrains Mono", Menlo, Consolas, monospace;
+      font-size: 13px;
+      line-height: 1.65;
+      border-right: 1px solid var(--border);
+      overflow-x: auto;
+      white-space: pre-wrap;
+    }
+
+    .mock-preview {
+      padding: 18px 24px;
+      font-size: 14px;
+      line-height: 1.65;
+    }
+
+    .mock-preview h2 {
+      margin: 0 0 8px;
+      font-size: 1.4em;
+      border-bottom: 1px solid var(--border);
+      padding-bottom: 4px;
+    }
+
+    .mock-preview code {
+      background: var(--surface-strong);
+      padding: 2px 6px;
+      border-radius: 4px;
+      font-size: 0.9em;
+    }
+
+    .mockup-footer {
+      display: flex;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 12px;
+      padding: 7px 18px;
+      border-top: 1px solid var(--border);
+      font-size: 11px;
+      color: var(--muted);
+      font-variant-numeric: tabular-nums;
+    }
+
+    /* Sections */
+    section {
+      padding: 36px 0;
+    }
+
+    .section-title {
+      font-size: 1.9rem;
+      font-weight: 800;
+      letter-spacing: -0.025em;
+      margin: 0 0 8px;
+    }
+
+    .section-sub {
+      color: var(--muted);
+      margin: 0 0 26px;
+    }
+
+    .grid-3 {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+      gap: 16px;
+    }
+
+    .card {
+      padding: 22px;
+      border-radius: 16px;
+    }
+
+    .card h3 {
+      margin: 0 0 6px;
+      font-size: 1.05rem;
+      font-weight: 700;
+    }
+
+    .card p {
+      margin: 0;
+      color: var(--muted);
+      font-size: 0.93rem;
+    }
+
+    .icon-chip {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 36px;
+      height: 36px;
+      border-radius: 10px;
+      background: var(--surface-strong);
+      border: 1px solid var(--border);
+      margin-bottom: 12px;
+      font-size: 17px;
+    }
+
+    /* Stack / How it's made */
+    .stack-list {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 14px;
+    }
+
+    .stack-item {
+      padding: 16px 18px;
+      border-radius: 14px;
+    }
+
+    .stack-layer {
+      font-size: 11px;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--accent);
+      font-weight: 700;
+      margin-bottom: 4px;
+    }
+
+    .stack-name {
+      font-weight: 700;
+      font-size: 1rem;
+      margin-bottom: 4px;
+    }
+
+    .stack-desc {
+      font-size: 0.87rem;
+      color: var(--muted);
+    }
+
+    /* Code box */
+    pre.install {
+      padding: 18px 20px;
+      border-radius: 14px;
+      overflow-x: auto;
+      font-family: "SF Mono", Menlo, Consolas, monospace;
+      font-size: 13px;
+      line-height: 1.7;
+      margin: 0;
+    }
+
+    /* Palette chips */
+    .palettes {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+      gap: 16px;
+    }
+
+    .palette-card {
+      padding: 18px;
+      border-radius: 16px;
+      cursor: pointer;
+      transition: transform 0.14s ease;
+    }
+
+    .palette-card:hover { transform: translateY(-2px); }
+
+    .swatch-strip {
+      display: flex;
+      height: 36px;
+      border-radius: 10px;
+      overflow: hidden;
+      margin-bottom: 12px;
+      border: 1px solid var(--border);
+    }
+
+    .swatch-strip span { flex: 1; }
+
+    footer {
+      padding: 40px 0 56px;
+      text-align: center;
+      color: var(--muted);
+      font-size: 13px;
+    }
+
+    footer a {
+      color: var(--text);
+      font-weight: 600;
+      text-decoration: none;
+    }
+
+    @media (max-width: 720px) {
+      .mockup-body { grid-template-columns: 1fr; }
+      .mock-editor { border-right: none; border-bottom: 1px solid var(--border); }
+      .nav-links a.hide-sm { display: none; }
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <nav class="nav glass">
+      <a class="brand" href="#top">
+        <img src="./icon.png" alt="MD Editor" />
+        <span>MD Editor</span>
+      </a>
+      <div class="nav-links">
+        <a class="hide-sm" href="#features">Features</a>
+        <a class="hide-sm" href="#themes">Themes</a>
+        <a class="hide-sm" href="#architecture">How It's Made</a>
+        <a class="hide-sm" href="#build">Build</a>
+        <select id="themePicker" class="theme-select" aria-label="Theme">
+          <option value="oceanic-depth">Oceanic Depth</option>
+          <option value="neon-glitch">Neon Glitch</option>
+          <option value="tech-noir">Tech-Noir</option>
+          <option value="dark">Dark Glass</option>
+          <option value="light">Light Glass</option>
+        </select>
+      </div>
+    </nav>
+  </header>
+
+  <main id="top" class="container">
+    <section class="hero">
+      <div class="badge glass">
+        <span class="badge-dot"></span>
+        <span>Tauri v2 · ~3.6 MB Native App · MIT License</span>
+      </div>
+      <h1>Lossless Markdown editing in frosted glassware.</h1>
+      <p>
+        Built with Rust, Tauri v2, TypeScript, and CodeMirror 6. Zero Electron, zero Chromium bloat — exact byte-for-byte preservation of LF/CRLF, UTF-8 BOM, whitespace, and indentation.
+      </p>
+      <div class="cta-row">
+        <a class="btn btn-primary" href="https://github.com/xom669/md-editor">View on GitHub</a>
+        <a class="btn btn-secondary glass" href="#build">Build from Source</a>
+      </div>
+
+      <div class="mockup-wrap glass">
+        <div class="mockup-header">
+          <div class="dots">
+            <span class="dot r"></span><span class="dot y"></span><span class="dot g"></span>
+            <span style="margin-left:8px;font-weight:700;">MD Editor</span>
+          </div>
+          <div class="mockup-menus">
+            <span>File</span><span>Edit</span><span>View</span>
+          </div>
+          <div class="mode-pills">
+            <button class="mode-pill" data-mode="source">Source</button>
+            <button class="mode-pill active" data-mode="split">Split</button>
+            <button class="mode-pill" data-mode="preview">Preview</button>
+          </div>
+        </div>
+        <div class="mockup-title">
+          <span>release-notes.md <span style="opacity:.55;font-weight:500;font-size:12px;">· Saved</span></span>
+          <button class="mock-save" type="button">Save</button>
+        </div>
+        <div id="mockBody" class="mockup-body">
+          <pre class="mock-editor"># MD Editor v1.0
+
+100% **lossless** Markdown editing with:
+- Exact `LF` / `CRLF` &amp; UTF-8 BOM fidelity
+- Atomic saves (temp + `fsync` + rename)
+- Live sanitized Split &amp; Preview modes
+- Custom glassware themes inside **View**</pre>
+          <div class="mock-preview">
+            <h2>MD Editor v1.0</h2>
+            <p>100% <strong>lossless</strong> Markdown editing with:</p>
+            <ul style="margin:6px 0;padding-left:20px;">
+              <li>Exact <code>LF</code> / <code>CRLF</code> &amp; UTF-8 BOM fidelity</li>
+              <li>Atomic saves (temp + <code>fsync</code> + rename)</li>
+              <li>Live sanitized Split &amp; Preview modes</li>
+              <li>Custom glassware themes inside <strong>View</strong></li>
+            </ul>
+          </div>
+        </div>
+        <div class="mockup-footer">
+          <span>Ln/Col 4:22 &nbsp;·&nbsp; Words 26 &nbsp;·&nbsp; Chars 194 &nbsp;·&nbsp; Size 194 B</span>
+          <span>UTF-8 &nbsp;·&nbsp; LF &nbsp;·&nbsp; Split</span>
+        </div>
+      </div>
+    </section>
+
+    <section id="features">
+      <h2 class="section-title">Designed for fidelity &amp; speed</h2>
+      <p class="section-sub">Every detail protects your raw Markdown while keeping the writing surface calm and translucent.</p>
+      <div class="grid-3">
+        <article class="card glass">
+          <div class="icon-chip">🛡</div>
+          <h3>100% Lossless I/O</h3>
+          <p>Preserves LF/CRLF endings, UTF-8 BOM, trailing spaces, blank lines, and indentation verbatim. Refuses corrupt non-UTF-8 bytes instead of silently mangling files.</p>
+        </article>
+        <article class="card glass">
+          <div class="icon-chip">⚡</div>
+          <h3>Atomic Saves</h3>
+          <p>Writes to a hidden temp file in the same directory, flushes to disk with <code>sync_all()</code>, and atomically renames over the target — cleaning up on error.</p>
+        </article>
+        <article class="card glass">
+          <div class="icon-chip">🪄</div>
+          <h3>Frosted Glassware UI</h3>
+          <p>Translucent surfaces using CSS <code>backdrop-filter</code>, specular inner highlights, ambient tinted backdrops, and native WebViews (~3.6 MB on macOS).</p>
+        </article>
+        <article class="card glass">
+          <div class="icon-chip">📐</div>
+          <h3>Formatting &amp; Sizing Toolbar</h3>
+          <p>Heading dropdown (Normal, H1–H6), Bold, Italic, Strikethrough, Code, Quote, Lists, Link, HR, and persisted <code>A−</code> / <code>A+</code> font sizing.</p>
+        </article>
+        <article class="card glass">
+          <div class="icon-chip">👁</div>
+          <h3>Source, Split &amp; Preview</h3>
+          <p>Instant Markdown rendering via <code>markdown-it</code> + <code>DOMPurify</code> with live updates, Find/Replace, Soft Wrap, and Line Numbers toggles.</p>
+        </article>
+        <article class="card glass">
+          <div class="icon-chip">🔔</div>
+          <h3>External Change Watcher</h3>
+          <p>Watches the parent directory non-recursively to survive atomic renames, filters to the exact canonicalized file, and suppresses self-save prompts.</p>
+        </article>
+      </div>
+    </section>
+
+    <section id="themes">
+      <h2 class="section-title">Built-in Custom Themes</h2>
+      <p class="section-sub">Click any palette card below to preview it live on this page. Inside MD Editor, switch themes from the <strong>View</strong> menu.</p>
+      <div class="palettes">
+        <div class="palette-card glass" data-pick-theme="oceanic-depth">
+          <div class="swatch-strip">
+            <span style="background:#3898EC"></span>
+            <span style="background:#2B7AC9"></span>
+            <span style="background:#1E5CA6"></span>
+            <span style="background:#134078"></span>
+            <span style="background:#0B284B"></span>
+          </div>
+          <h3 style="margin:0 0 4px;">No. 02 — Oceanic Depth</h3>
+          <p style="margin:0;font-size:12.5px;color:var(--muted);">Classic &amp; Harmony · Deep navy glass with vibrant ocean accents.</p>
+        </div>
+        <div class="palette-card glass" data-pick-theme="neon-glitch">
+          <div class="swatch-strip">
+            <span style="background:#5BFF2B"></span>
+            <span style="background:#00E575"></span>
+            <span style="background:#255CEB"></span>
+            <span style="background:#9D00FF"></span>
+            <span style="background:#1C2128"></span>
+          </div>
+          <h3 style="margin:0 0 4px;">No. 42 — Neon Glitch</h3>
+          <p style="margin:0;font-size:12.5px;color:var(--muted);">Cyberpunk · Electric lime, emerald, cobalt, and violet over dark slate.</p>
+        </div>
+        <div class="palette-card glass" data-pick-theme="tech-noir">
+          <div class="swatch-strip">
+            <span style="background:#590D18"></span>
+            <span style="background:#9E1422"></span>
+            <span style="background:#1F2229"></span>
+            <span style="background:#4E545C"></span>
+            <span style="background:#E5D400"></span>
+          </div>
+          <h3 style="margin:0 0 4px;">No. 45 — Tech-Noir</h3>
+          <p style="margin:0;font-size:12.5px;color:var(--muted);">Cyberpunk · High-contrast crimson ink over vivid yellow glass.</p>
+        </div>
+      </div>
+    </section>
+
+    <section id="architecture">
+      <h2 class="section-title">How It's Made</h2>
+      <p class="section-sub">A tiny Rust core paired with a strict TypeScript frontend — tested on both sides.</p>
+      <div class="stack-list">
+        <div class="stack-item glass">
+          <div class="stack-layer">Shell &amp; IPC</div>
+          <div class="stack-name">Tauri v2 (Rust)</div>
+          <div class="stack-desc">Native WKWebView / WebView2 window, menu bar events, capabilities ACL, and typed IPC commands.</div>
+        </div>
+        <div class="stack-item glass">
+          <div class="stack-layer">File I/O</div>
+          <div class="stack-name">Lossless Rust Engine</div>
+          <div class="stack-desc">Strict UTF-8 validation, BOM &amp; EOL tracking, atomic temp + fsync + rename with 9 unit tests.</div>
+        </div>
+        <div class="stack-item glass">
+          <div class="stack-layer">Dialogs</div>
+          <div class="stack-name">AppKit &amp; PowerShell</div>
+          <div class="stack-desc">Native macOS <code>NSOpenPanel</code> / <code>NSSavePanel</code> via <code>objc</code> and Windows Forms dialogs via PowerShell.</div>
+        </div>
+        <div class="stack-item glass">
+          <div class="stack-layer">Editor</div>
+          <div class="stack-name">CodeMirror 6</div>
+          <div class="stack-desc">Uses <code>minimalSetup</code> with compartmented Soft Wrap &amp; Line Numbers, search API, and Markdown grammar.</div>
+        </div>
+        <div class="stack-item glass">
+          <div class="stack-layer">Preview</div>
+          <div class="stack-name">markdown-it + DOMPurify</div>
+          <div class="stack-desc">Sanitized HTML rendering for safe, real-time Split and Preview modes.</div>
+        </div>
+        <div class="stack-item glass">
+          <div class="stack-layer">Frontend &amp; CI</div>
+          <div class="stack-name">Vite + TypeScript + Actions</div>
+          <div class="stack-desc">Strict TS, Vitest store tests (11/11), macOS/Windows CI matrix, and automated GitHub Pages deploy.</div>
+        </div>
+      </div>
+    </section>
+
+    <section id="build">
+      <h2 class="section-title">Build from Source</h2>
+      <p class="section-sub">Clone the repo, run the Rust and TypeScript tests, and package a native ~3.6 MB app bundle.</p>
+      <pre class="install glass">npm install
+npm run test                      # Vitest unit tests (11/11)
+cd src-tauri &amp;&amp; cargo test &amp;&amp; cd ..   # Rust lossless I/O tests (9/9)
+npm run package:mac               # macOS .app bundle (~3.6 MB)
+npm run package:win-msi           # Windows .msi installer (on Windows / CI)</pre>
+    </section>
+  </main>
+
+  <footer class="container">
+    <p>MD Editor · Released under the <a href="https://opensource.org/licenses/MIT">MIT License</a> © 2026 Dipanjan Baidya</p>
+  </footer>
+
+  <script>
+    const root = document.documentElement;
+    const picker = document.getElementById('themePicker');
+    function setTheme(t) {
+      root.setAttribute('data-theme', t);
+      picker.value = t;
+    }
+    picker.addEventListener('change', (e) => setTheme(e.target.value));
+    document.querySelectorAll('[data-pick-theme]').forEach((el) => {
+      el.addEventListener('click', () => setTheme(el.getAttribute('data-pick-theme')));
+    });
+
+    const mockBody = document.getElementById('mockBody');
+    document.querySelectorAll('.mode-pill').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        document.querySelectorAll('.mode-pill').forEach((b) => b.classList.remove('active'));
+        btn.classList.add('active');
+        const mode = btn.getAttribute('data-mode');
+        mockBody.className = 'mockup-body mode-' + mode;
+      });
+    });
+  </script>
+</body>
+</html>
