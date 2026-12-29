@@ -6,6 +6,15 @@ A fast, **lossless**, cross-platform Markdown desktop editor built with **Tauri 
 
 > Live showcase page: **[https://xom669.github.io/md-editor/](https://xom669.github.io/md-editor/)** (auto-deployed from [`docs/index.html`](docs/index.html) via [`.github/workflows/pages.yml`](.github/workflows/pages.yml)).
 
+## Download
+
+- **macOS Direct Download (.dmg):** [MD-Editor-1.0.0-macOS.dmg](https://github.com/xom669/md-editor/releases/download/v1.0.0/MD-Editor-1.0.0-macOS.dmg)
+- **Download by Command (macOS Terminal):**
+  ```bash
+  curl -fL "https://github.com/xom669/md-editor/releases/download/v1.0.0/MD-Editor-1.0.0-macOS.dmg" -o ~/Downloads/MD-Editor.dmg && open ~/Downloads/MD-Editor.dmg
+  ```
+  > Note (ad-hoc signed): if macOS Gatekeeper blocks the first launch, run `xattr -cr "/Applications/MD Editor.app"` or right-click → **Open**.
+
 ## Features
 
 - **100% lossless Markdown I/O**: preserves `LF` / `CRLF` line endings, optional UTF-8 BOM, trailing spaces, blank lines, indentation, and missing trailing newlines byte-for-byte.
@@ -105,6 +114,17 @@ npm run package:mac      # macOS .app bundle (~3.6 MB)
 npm run package:dmg      # macOS .dmg installer (~1.9 MB)
 npm run package:win-msi  # Windows .msi installer (run on Windows / CI)
 ```
+
+## Credits & Socials
+
+Built by **Dipanjan Baidya** (`xom669`) — Kolkata, India
+
+- Portfolio: [xom669.in](https://xom669.in)
+- GitHub: [github.com/xom669](https://github.com/xom669)
+- LinkedIn: [linkedin.com/in/dipanjanbaidya](https://www.linkedin.com/in/dipanjanbaidya)
+- Instagram: [@xom669](https://instagram.com/xom669)
+- X: [@xom669](https://x.com/xom669)
+- Email: [dipanjan@xom669.in](mailto:dipanjan@xom669.in)
 
 ## License
 

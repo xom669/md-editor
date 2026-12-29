@@ -582,8 +582,8 @@
         Built with Rust, Tauri v2, TypeScript, and CodeMirror 6. Zero Electron, zero Chromium bloat — exact byte-for-byte preservation of LF/CRLF, UTF-8 BOM, whitespace, and indentation.
       </p>
       <div class="cta-row">
-        <a class="btn btn-primary" href="https://github.com/xom669/md-editor">View on GitHub</a>
-        <a class="btn btn-secondary glass" href="#build">Build from Source</a>
+        <a class="btn btn-primary" href="https://github.com/xom669/md-editor/releases/download/v1.0.0/MD-Editor-1.0.0-macOS.dmg">Download for macOS (.dmg)</a>
+        <a class="btn btn-secondary glass" href="https://github.com/xom669/md-editor">View on GitHub</a>
       </div>
 
       <div class="mockup-wrap glass">
@@ -745,19 +745,61 @@
       </div>
     </section>
 
+    <section id="download">
+      <h2 class="section-title">Download</h2>
+      <p class="section-sub">Grab the signed local macOS installer directly or install from Terminal in one command.</p>
+      <div class="grid-3" style="grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));">
+        <div class="card glass">
+          <div class="icon-chip"></div>
+          <h3>macOS Installer (.dmg)</h3>
+          <p style="margin-bottom:14px;">Apple Silicon · v1.0.0 · ~2 MB compressed disk image containing <strong>MD Editor.app</strong>.</p>
+          <a class="btn btn-primary" href="https://github.com/xom669/md-editor/releases/download/v1.0.0/MD-Editor-1.0.0-macOS.dmg">Direct Download (.dmg)</a>
+        </div>
+        <div class="card glass">
+          <div class="icon-chip">⌘</div>
+          <h3>Download by Command</h3>
+          <p style="margin-bottom:10px;">Run in macOS Terminal to download and mount the DMG:</p>
+          <pre id="cliCmd" class="install" style="font-size:11.5px;padding:10px 12px;background:var(--editor-bg);border:1px solid var(--border);margin-bottom:10px;">curl -fL "https://github.com/xom669/md-editor/releases/download/v1.0.0/MD-Editor-1.0.0-macOS.dmg" -o ~/Downloads/MD-Editor.dmg &amp;&amp; open ~/Downloads/MD-Editor.dmg</pre>
+          <button id="copyCmdBtn" class="btn btn-secondary glass" type="button" style="padding:7px 14px;font-size:12px;cursor:pointer;">Copy Command</button>
+        </div>
+      </div>
+      <p style="margin-top:14px;font-size:12.5px;color:var(--muted);">First launch note (ad-hoc signed): if macOS Gatekeeper warns about an unidentified developer, run <code>xattr -cr "/Applications/MD Editor.app"</code> or right-click → Open.</p>
+    </section>
+
     <section id="build">
       <h2 class="section-title">Build from Source</h2>
       <p class="section-sub">Clone the repo, run the Rust and TypeScript tests, and package a native ~3.6 MB app bundle.</p>
-      <pre class="install glass">npm install
+      <pre class="install glass">git clone https://github.com/xom669/md-editor.git
+cd md-editor
+npm install
 npm run test                      # Vitest unit tests (11/11)
 cd src-tauri &amp;&amp; cargo test &amp;&amp; cd ..   # Rust lossless I/O tests (9/9)
 npm run package:mac               # macOS .app bundle (~3.6 MB)
 npm run package:win-msi           # Windows .msi installer (on Windows / CI)</pre>
     </section>
+
+    <section id="credits">
+      <div class="card glass" style="text-align:center;padding:28px 24px;">
+        <div class="badge glass" style="margin-bottom:12px;">
+          <span class="badge-dot"></span>
+          <span>Creator &amp; Credits</span>
+        </div>
+        <h2 class="section-title" style="margin-bottom:6px;">Built by Dipanjan Baidya</h2>
+        <p class="section-sub" style="margin-bottom:18px;">Software, embedded hardware &amp; visual media · Kolkata, India</p>
+        <div class="cta-row">
+          <a class="btn btn-secondary glass" href="https://xom669.in" target="_blank" rel="noopener noreferrer">Portfolio</a>
+          <a class="btn btn-secondary glass" href="https://github.com/xom669" target="_blank" rel="noopener noreferrer">GitHub</a>
+          <a class="btn btn-secondary glass" href="https://www.linkedin.com/in/dipanjanbaidya" target="_blank" rel="noopener noreferrer">LinkedIn</a>
+          <a class="btn btn-secondary glass" href="https://instagram.com/xom669" target="_blank" rel="noopener noreferrer">Instagram</a>
+          <a class="btn btn-secondary glass" href="https://x.com/xom669" target="_blank" rel="noopener noreferrer">X</a>
+          <a class="btn btn-secondary glass" href="mailto:dipanjan@xom669.in">Email</a>
+        </div>
+      </div>
+    </section>
   </main>
 
   <footer class="container">
-    <p>MD Editor · Released under the <a href="https://opensource.org/licenses/MIT">MIT License</a> © 2026 Dipanjan Baidya</p>
+    <p>MD Editor · Built by <a href="https://github.com/xom669">Dipanjan Baidya</a> · <a href="https://opensource.org/licenses/MIT">MIT License</a> © 2026</p>
   </footer>
 
   <script>
@@ -781,6 +823,20 @@ npm run package:win-msi           # Windows .msi installer (on Windows / CI)</pr
         mockBody.className = 'mockup-body mode-' + mode;
       });
     });
+
+    const copyBtn = document.getElementById('copyCmdBtn');
+    const cliCmd = document.getElementById('cliCmd');
+    if (copyBtn && cliCmd) {
+      copyBtn.addEventListener('click', async () => {
+        try {
+          await navigator.clipboard.writeText(cliCmd.textContent.trim());
+          copyBtn.textContent = 'Copied!';
+          setTimeout(() => { copyBtn.textContent = 'Copy Command'; }, 1600);
+        } catch {
+          copyBtn.textContent = 'Select & Copy';
+        }
+      });
+    }
   </script>
 </body>
 </html>

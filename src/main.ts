@@ -243,6 +243,8 @@ menuGroup.appendChild(
       checked: () => store.getState().colorTheme === t.id,
       action: () => store.setColorTheme(t.id),
     })),
+    { separator: true, label: '' },
+    { label: 'About MD Editor', action: () => openAboutModal() },
   ])
 );
 
@@ -835,6 +837,55 @@ editorHost.addEventListener('mousedown', (e) => {
   }
 });
 
+/* ── About Modal ── */
+const aboutBackdrop = document.createElement('div');
+aboutBackdrop.className = 'backdrop hidden';
+const aboutModal = document.createElement('div');
+aboutModal.className = 'modal about-modal';
+aboutModal.innerHTML = `
+  <div class="about-head">
+    <div>
+      <h3>MD Editor</h3>
+      <div class="about-version">Version 1.0.0 · MIT License · Tauri v2 + CodeMirror 6</div>
+    </div>
+  </div>
+  <p class="about-desc">
+    Lossless, cross-platform Markdown desktop editor with atomic saves,
+    frosted glassware UI, custom themes, and live Split/Preview rendering.
+  </p>
+  <div class="about-credit">
+    <div class="about-credit-label">Built by</div>
+    <div class="about-credit-name">Dipanjan Baidya</div>
+    <div class="about-socials">
+      <a href="https://xom669.in" target="_blank" rel="noopener noreferrer">Portfolio</a>
+      <a href="https://github.com/xom669" target="_blank" rel="noopener noreferrer">GitHub</a>
+      <a href="https://www.linkedin.com/in/dipanjanbaidya" target="_blank" rel="noopener noreferrer">LinkedIn</a>
+      <a href="https://instagram.com/xom669" target="_blank" rel="noopener noreferrer">Instagram</a>
+      <a href="https://x.com/xom669" target="_blank" rel="noopener noreferrer">X</a>
+      <a href="mailto:dipanjan@xom669.in">Email</a>
+    </div>
+  </div>
+  <div class="modal-actions">
+    <a class="about-repo-link" href="https://github.com/xom669/md-editor" target="_blank" rel="noopener noreferrer">View Source</a>
+    <button type="button" class="primary" id="about-close-btn">Close</button>
+  </div>
+`;
+aboutBackdrop.appendChild(aboutModal);
+document.body.appendChild(aboutBackdrop);
+
+function openAboutModal(): void {
+  aboutBackdrop.classList.remove('hidden');
+}
+
+function closeAboutModal(): void {
+  aboutBackdrop.classList.add('hidden');
+}
+
+aboutBackdrop.addEventListener('click', (e) => {
+  if (e.target === aboutBackdrop) closeAboutModal();
+});
+aboutModal.querySelector('#about-close-btn')?.addEventListener('click', closeAboutModal);
+
 let findVisible = false;
 
 function openFindBar(withReplace: boolean): void {
@@ -960,6 +1011,11 @@ window.addEventListener('keydown', (e) => {
   if (cmd && key === ',' && !e.shiftKey && !e.altKey) {
     e.preventDefault();
     lineNumBtn.click();
+    return;
+  }
+
+  if (e.key === 'Escape' && !aboutBackdrop.classList.contains('hidden')) {
+    closeAboutModal();
     return;
   }
 
